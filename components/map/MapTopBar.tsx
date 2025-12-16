@@ -2,8 +2,7 @@
 
 import { memo } from "react";
 import { Utensils, Hotel, Compass, Bus } from "lucide-react";
-import { MapThemeSwitcher } from "./MapThemeSwitcher";
-import { MapUser } from "./MapUser";
+import { MapThemeSwitcher, MapUser } from "@/components/map";
 
 const categories = [
   { icon: Utensils, label: "Restaurants", id: "restaurants" },

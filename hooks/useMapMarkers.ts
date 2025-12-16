@@ -88,9 +88,10 @@ export function useMapMarkers() {
 
     // Cleanup on unmount
     useEffect(() => {
+        const markersMap = markerInstancesRef.current;
         return () => {
-            markerInstancesRef.current.forEach(marker => marker.remove());
-            markerInstancesRef.current.clear();
+            markersMap.forEach(marker => marker.remove());
+            markersMap.clear();
         };
     }, []);
 

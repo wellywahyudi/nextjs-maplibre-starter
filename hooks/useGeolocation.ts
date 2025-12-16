@@ -3,7 +3,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { toast } from "sonner";
 import { useMapContext } from "@/contexts/MapContext";
-import { Marker, LngLat } from "maplibre-gl";
+import { Marker } from "maplibre-gl";
 
 /**
  * Custom hook for geolocation functionality with MapLibre
@@ -48,7 +48,7 @@ export function useGeolocation() {
         navigator.geolocation.getCurrentPosition(
             (position) => {
                 setIsLocating(false);
-                const { latitude, longitude, accuracy } = position.coords;
+                const { latitude, longitude } = position.coords;
                 const coords: [number, number] = [longitude, latitude];
 
                 // Create a DOM element for the marker

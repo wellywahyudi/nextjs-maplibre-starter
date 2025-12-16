@@ -38,7 +38,7 @@ export interface MapConfig {
 export interface TileProvider {
     id: string;
     name: string;
-    style: string | any; // Allow MapLibre style objects
+    style: string | object; // Allow MapLibre style objects
     attribution: string;
     category: 'standard' | 'satellite' | 'dark' | 'custom';
 }

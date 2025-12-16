@@ -6,24 +6,24 @@ import Image from "next/image";
 import { Drawer } from "vaul";
 
 interface CountryInfo {
-    name?: {
-        official?: string;
-    };
-    region?: string;
-    subregion?: string;
-    capital?: string[];
-    population?: number;
-    area?: number;
-    currencies?: Record<string, { name: string }>;
-    languages?: Record<string, string>;
-    flags?: {
-        svg?: string;
-    };
+  name?: {
+    official?: string;
+  };
+  region?: string;
+  subregion?: string;
+  capital?: string[];
+  population?: number;
+  area?: number;
+  currencies?: Record<string, { name: string }>;
+  languages?: Record<string, string>;
+  flags?: {
+    svg?: string;
+  };
 }
 
 interface MapDetailsPanelProps {
-    country: GeoJSON.Feature | null;
-    onClose: () => void;
+  country: GeoJSON.Feature | null;
+  onClose: () => void;
 }
 
 /**
@@ -32,271 +32,280 @@ interface MapDetailsPanelProps {
  * Mobile: Bottom drawer
  */
 export function MapDetailsPanel({ country, onClose }: MapDetailsPanelProps) {
-    const [isMobile, setIsMobile] = useState(false);
-    const [countryInfo, setCountryInfo] = useState<CountryInfo | null>(null);
-    const snapPoints = [0.3, 0.6, 1];
-    const [snap, setSnap] = useState<number | string | null>(snapPoints[0]);
+  const [isMobile, setIsMobile] = useState(false);
+  const [countryInfo, setCountryInfo] = useState<CountryInfo | null>(null);
+  const snapPoints = [0.3, 0.6, 1];
+  const [snap, setSnap] = useState<number | string | null>(snapPoints[0]);
 
-    // Detect mobile viewport
-    useEffect(() => {
-        const checkMobile = () => setIsMobile(window.innerWidth < 768);
-        checkMobile();
-        window.addEventListener("resize", checkMobile);
-        return () => window.removeEventListener("resize", checkMobile);
-    }, []);
+  // Detect mobile viewport
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
-    // Fetch additional country info from REST Countries API
-    useEffect(() => {
-        // Reset info when country changes or is cleared
-        if (!country) {
-            setCountryInfo(null);
-            return;
-        }
-
-        const isoCode = country.properties?.ISO_A2;
-        if (!isoCode) return;
-
-        const fetchCountryInfo = async () => {
-            try {
-                const response = await fetch(
-                    `https://restcountries.com/v3.1/alpha/${isoCode}`
-                );
-                const data = await response.json();
-                setCountryInfo(data[0]);
-            } catch (error) {
-                console.error("Error fetching country info:", error);
-            }
-        };
-
-        fetchCountryInfo();
-    }, [country]);
-
-    if (!country) return null;
-
-    const countryName = country.properties?.NAME || "Unknown";
-    const countryCode = country.properties?.ISO_A3 || "";
-
-    const content = (
-        <div className="flex flex-col h-full pointer-events-auto">
-            {/* Header Image - Hidden on mobile */}
-            {!isMobile && (
-                <div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-blue-400 to-blue-600 shrink-0">
-                    {/* Background landscape image */}
-                    <div className="absolute inset-0 bg-blue-500 opacity-20" />
-                    <Image
-                        src="/vecteezy_village-and-mountains-landscape-illustration_11871677-1.jpg"
-                        alt="Landscape"
-                        fill
-                        sizes="(max-width: 768px) 100vw, 384px"
-                        className="object-cover"
-                        priority
-                    />
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent z-10" />
-
-                    {/* Country name overlay */}
-                    <div className="absolute bottom-4 left-6 right-6 z-20">
-                        <h2 className="text-3xl font-bold text-white drop-shadow-lg">
-                            {countryName}
-                        </h2>
-                        {countryCode && (
-                            <p className="text-sm text-white/90 mt-1 drop-shadow">
-                                {countryCode}
-                            </p>
-                        )}
-                    </div>
-                </div>
-            )}
-
-            {/* Content - Custom thin scrollbar */}
-            <div className="flex-1 overflow-y-auto bg-white dark:bg-zinc-900 scrollbar-thin">
-                {/* Country Name - Only show on mobile since desktop has it in header */}
-                {isMobile && (
-                    <div className="px-6 py-4 border-b dark:border-zinc-800">
-                        <h2 className="text-2xl font-semibold text-zinc-900 dark:text-white">
-                            {countryName}
-                        </h2>
-                        {countryCode && (
-                            <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-                                {countryCode}
-                            </p>
-                        )}
-                    </div>
-                )}
-
-                {/* Action Buttons */}
-                <div className="px-6 py-4 border-b dark:border-zinc-800">
-                    <div className="grid grid-cols-4 gap-2">
-                        <button className="flex flex-col items-center gap-1.5 p-2 rounded-full bg-teal-600 hover:bg-teal-700 transition-colors">
-                            <Navigation className="h-5 w-5 text-white" />
-                            <span className="text-[10px] font-medium text-white leading-tight">
-                                Directions
-                            </span>
-                        </button>
-                        <button className="flex flex-col items-center gap-1.5 p-2 rounded-full bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
-                            <Bookmark className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                            <span className="text-[10px] font-medium text-zinc-700 dark:text-zinc-300 leading-tight">
-                                Save
-                            </span>
-                        </button>
-                        <button className="flex flex-col items-center gap-1.5 p-2 rounded-full bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
-                            <MapPin className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                            <span className="text-[10px] font-medium text-zinc-700 dark:text-zinc-300 leading-tight">
-                                Nearby
-                            </span>
-                        </button>
-                        <button className="flex flex-col items-center gap-1.5 p-2 rounded-full bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
-                            <Share2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                            <span className="text-[10px] font-medium text-zinc-700 dark:text-zinc-300 leading-tight">
-                                Share
-                            </span>
-                        </button>
-                    </div>
-                </div>
-
-                {/* Quick Facts */}
-                <div className="px-6 py-4">
-                    <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-3">
-                        Quick facts
-                    </h3>
-                    {countryInfo ? (
-                        <div className="space-y-3 text-sm text-zinc-700 dark:text-zinc-300">
-                            <p>
-                                {countryInfo.name?.official || countryName} is a country
-                                {countryInfo.region && ` in ${countryInfo.region}`}
-                                {countryInfo.subregion && `, ${countryInfo.subregion}`}.
-                                {countryInfo.capital?.[0] &&
-                                    ` The capital is ${countryInfo.capital[0]}.`}
-                            </p>
-
-                            <div className="grid grid-cols-2 gap-3 pt-2">
-                                {countryInfo.population && (
-                                    <div>
-                                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                            Population
-                                        </p>
-                                        <p className="font-medium">
-                                            {countryInfo.population.toLocaleString()}
-                                        </p>
-                                    </div>
-                                )}
-                                {countryInfo.area && (
-                                    <div>
-                                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                            Area
-                                        </p>
-                                        <p className="font-medium">
-                                            {countryInfo.area.toLocaleString()} km²
-                                        </p>
-                                    </div>
-                                )}
-                                {countryInfo.capital?.[0] && (
-                                    <div>
-                                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                            Capital
-                                        </p>
-                                        <p className="font-medium">{countryInfo.capital[0]}</p>
-                                    </div>
-                                )}
-                                {countryInfo.currencies && (
-                                    <div>
-                                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                            Currency
-                                        </p>
-                                        <p className="font-medium">
-                                            {Object.values(countryInfo.currencies)[0]?.name}
-                                        </p>
-                                    </div>
-                                )}
-                            </div>
-
-                            {countryInfo.languages && (
-                                <div className="pt-2">
-                                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-1">
-                                        Languages
-                                    </p>
-                                    <p className="font-medium">
-                                        {Object.values(countryInfo.languages).join(", ")}
-                                    </p>
-                                </div>
-                            )}
-                        </div>
-                    ) : (
-                        <div className="animate-pulse space-y-2">
-                            <div className="h-4 bg-zinc-200 dark:bg-zinc-700 rounded w-3/4" />
-                            <div className="h-4 bg-zinc-200 dark:bg-zinc-700 rounded w-full" />
-                            <div className="h-4 bg-zinc-200 dark:bg-zinc-700 rounded w-5/6" />
-                        </div>
-                    )}
-                </div>
-
-                {/* Photos Section */}
-                {countryInfo?.flags?.svg && (
-                    <div className="px-6 py-4 border-t dark:border-zinc-800">
-                        <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-3">
-                            Flag
-                        </h3>
-                        <div className="relative rounded-lg overflow-hidden shadow-md border dark:border-zinc-700 h-40">
-                            <Image
-                                src={countryInfo.flags.svg}
-                                alt={`${countryName} flag`}
-                                fill
-                                sizes="(max-width: 768px) 100vw, 384px"
-                                className="object-cover"
-                            />
-                        </div>
-                    </div>
-                )}
-            </div>
-        </div>
-    );
-
-    // Mobile: Use Drawer with snap points - no overlay to keep map accessible
-    if (isMobile) {
-        return (
-            <Drawer.Root
-                open={!!country}
-                onOpenChange={(open) => !open && onClose()}
-                snapPoints={snapPoints}
-                activeSnapPoint={snap}
-                setActiveSnapPoint={setSnap}
-                modal={false}
-                noBodyStyles
-            >
-                <Drawer.Portal>
-                    <Drawer.Content
-                        className="fixed flex flex-col bg-white dark:bg-zinc-900 rounded-t-[10px] bottom-0 left-0 right-0 h-full max-h-[97%] !z-[1100] shadow-[0_-10px_40px_rgba(0,0,0,0.2)]"
-                        aria-describedby={undefined}
-                    >
-                        <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-zinc-300 dark:bg-zinc-600" />
-                        <div className="flex-1 overflow-hidden">
-                            <Drawer.Title className="sr-only">
-                                {String(countryName)}
-                            </Drawer.Title>
-                            {content}
-                        </div>
-                    </Drawer.Content>
-                </Drawer.Portal>
-            </Drawer.Root>
-        );
+  // Fetch additional country info from REST Countries API
+  useEffect(() => {
+    // Reset info when country changes or is cleared
+    if (!country) {
+      // Use a separate effect for resetting state
+      return;
     }
 
-    // Desktop: Side Panel
-    return (
-        <div
-            className={`absolute top-0 left-0 h-full w-96 bg-white dark:bg-zinc-900 shadow-2xl z-[1000] transform transition-transform duration-300 pointer-events-auto ${country ? "translate-x-0" : "-translate-x-full"
-                }`}
-        >
-            {/* Close Button */}
-            <button
-                onClick={onClose}
-                className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/90 dark:bg-zinc-800/90 hover:bg-white dark:hover:bg-zinc-800 shadow-lg transition-colors"
-                aria-label="Close"
-            >
-                <X className="h-5 w-5 text-zinc-700 dark:text-zinc-300" />
-            </button>
+    const isoCode = country.properties?.ISO_A2;
+    if (!isoCode) return;
 
-            {content}
+    const fetchCountryInfo = async () => {
+      try {
+        const response = await fetch(
+          `https://restcountries.com/v3.1/alpha/${isoCode}`
+        );
+        const data = await response.json();
+        setCountryInfo(data[0]);
+      } catch (error) {
+        console.error("Error fetching country info:", error);
+      }
+    };
+
+    fetchCountryInfo();
+  }, [country]);
+
+  // Reset country info when country changes to null
+  const displayCountryInfo = country ? countryInfo : null;
+
+  if (!country) return null;
+
+  const countryName = country.properties?.NAME || "Unknown";
+  const countryCode = country.properties?.ISO_A3 || "";
+
+  const content = (
+    <div className="flex flex-col h-full pointer-events-auto">
+      {/* Header Image - Hidden on mobile */}
+      {!isMobile && (
+        <div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-blue-400 to-blue-600 shrink-0">
+          {/* Background landscape image */}
+          <div className="absolute inset-0 bg-blue-500 opacity-20" />
+          <Image
+            src="/vecteezy_village-and-mountains-landscape-illustration_11871677-1.jpg"
+            alt="Landscape"
+            fill
+            sizes="(max-width: 768px) 100vw, 384px"
+            className="object-cover"
+            priority
+          />
+
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent z-10" />
+
+          {/* Country name overlay */}
+          <div className="absolute bottom-4 left-6 right-6 z-20">
+            <h2 className="text-3xl font-bold text-white drop-shadow-lg">
+              {countryName}
+            </h2>
+            {countryCode && (
+              <p className="text-sm text-white/90 mt-1 drop-shadow">
+                {countryCode}
+              </p>
+            )}
+          </div>
         </div>
+      )}
+
+      {/* Content - Custom thin scrollbar */}
+      <div className="flex-1 overflow-y-auto bg-white dark:bg-zinc-900 scrollbar-thin">
+        {/* Country Name - Only show on mobile since desktop has it in header */}
+        {isMobile && (
+          <div className="px-6 py-4 border-b dark:border-zinc-800">
+            <h2 className="text-2xl font-semibold text-zinc-900 dark:text-white">
+              {countryName}
+            </h2>
+            {countryCode && (
+              <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+                {countryCode}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        <div className="px-6 py-4 border-b dark:border-zinc-800">
+          <div className="grid grid-cols-4 gap-2">
+            <button className="flex flex-col items-center gap-1.5 p-2 rounded-full bg-teal-600 hover:bg-teal-700 transition-colors">
+              <Navigation className="h-5 w-5 text-white" />
+              <span className="text-[10px] font-medium text-white leading-tight">
+                Directions
+              </span>
+            </button>
+            <button className="flex flex-col items-center gap-1.5 p-2 rounded-full bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
+              <Bookmark className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              <span className="text-[10px] font-medium text-zinc-700 dark:text-zinc-300 leading-tight">
+                Save
+              </span>
+            </button>
+            <button className="flex flex-col items-center gap-1.5 p-2 rounded-full bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
+              <MapPin className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              <span className="text-[10px] font-medium text-zinc-700 dark:text-zinc-300 leading-tight">
+                Nearby
+              </span>
+            </button>
+            <button className="flex flex-col items-center gap-1.5 p-2 rounded-full bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
+              <Share2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              <span className="text-[10px] font-medium text-zinc-700 dark:text-zinc-300 leading-tight">
+                Share
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Quick Facts */}
+        <div className="px-6 py-4">
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-3">
+            Quick facts
+          </h3>
+          {displayCountryInfo ? (
+            <div className="space-y-3 text-sm text-zinc-700 dark:text-zinc-300">
+              <p>
+                {displayCountryInfo.name?.official || countryName} is a country
+                {displayCountryInfo.region &&
+                  ` in ${displayCountryInfo.region}`}
+                {displayCountryInfo.subregion &&
+                  `, ${displayCountryInfo.subregion}`}
+                .
+                {displayCountryInfo.capital?.[0] &&
+                  ` The capital is ${displayCountryInfo.capital[0]}.`}
+              </p>
+
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                {displayCountryInfo.population && (
+                  <div>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                      Population
+                    </p>
+                    <p className="font-medium">
+                      {displayCountryInfo.population.toLocaleString()}
+                    </p>
+                  </div>
+                )}
+                {displayCountryInfo.area && (
+                  <div>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                      Area
+                    </p>
+                    <p className="font-medium">
+                      {displayCountryInfo.area.toLocaleString()} km²
+                    </p>
+                  </div>
+                )}
+                {displayCountryInfo.capital?.[0] && (
+                  <div>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                      Capital
+                    </p>
+                    <p className="font-medium">
+                      {displayCountryInfo.capital[0]}
+                    </p>
+                  </div>
+                )}
+                {displayCountryInfo.currencies && (
+                  <div>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                      Currency
+                    </p>
+                    <p className="font-medium">
+                      {Object.values(displayCountryInfo.currencies)[0]?.name}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {displayCountryInfo.languages && (
+                <div className="pt-2">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-1">
+                    Languages
+                  </p>
+                  <p className="font-medium">
+                    {Object.values(displayCountryInfo.languages).join(", ")}
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="animate-pulse space-y-2">
+              <div className="h-4 bg-zinc-200 dark:bg-zinc-700 rounded w-3/4" />
+              <div className="h-4 bg-zinc-200 dark:bg-zinc-700 rounded w-full" />
+              <div className="h-4 bg-zinc-200 dark:bg-zinc-700 rounded w-5/6" />
+            </div>
+          )}
+        </div>
+
+        {/* Photos Section */}
+        {displayCountryInfo?.flags?.svg && (
+          <div className="px-6 py-4 border-t dark:border-zinc-800">
+            <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-3">
+              Flag
+            </h3>
+            <div className="relative rounded-lg overflow-hidden shadow-md border dark:border-zinc-700 h-40">
+              <Image
+                src={displayCountryInfo.flags.svg}
+                alt={`${countryName} flag`}
+                fill
+                sizes="(max-width: 768px) 100vw, 384px"
+                className="object-cover"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  // Mobile: Use Drawer with snap points - no overlay to keep map accessible
+  if (isMobile) {
+    return (
+      <Drawer.Root
+        open={!!country}
+        onOpenChange={(open) => !open && onClose()}
+        snapPoints={snapPoints}
+        activeSnapPoint={snap}
+        setActiveSnapPoint={setSnap}
+        modal={false}
+        noBodyStyles
+      >
+        <Drawer.Portal>
+          <Drawer.Content
+            className="fixed flex flex-col bg-white dark:bg-zinc-900 rounded-t-[10px] bottom-0 left-0 right-0 h-full max-h-[97%] !z-[1100] shadow-[0_-10px_40px_rgba(0,0,0,0.2)]"
+            aria-describedby={undefined}
+          >
+            <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-zinc-300 dark:bg-zinc-600" />
+            <div className="flex-1 overflow-hidden">
+              <Drawer.Title className="sr-only">
+                {String(countryName)}
+              </Drawer.Title>
+              {content}
+            </div>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
     );
+  }
+
+  // Desktop: Side Panel
+  return (
+    <div
+      className={`absolute top-0 left-0 h-full w-96 bg-white dark:bg-zinc-900 shadow-2xl z-[1000] transform transition-transform duration-300 pointer-events-auto ${
+        country ? "translate-x-0" : "-translate-x-full"
+      }`}
+    >
+      {/* Close Button */}
+      <button
+        onClick={onClose}
+        className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/90 dark:bg-zinc-800/90 hover:bg-white dark:hover:bg-zinc-800 shadow-lg transition-colors"
+        aria-label="Close"
+      >
+        <X className="h-5 w-5 text-zinc-700 dark:text-zinc-300" />
+      </button>
+
+      {content}
+    </div>
+  );
 }

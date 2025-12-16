@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useMapContext } from "@/contexts/MapContext";
 import { calculateDistance, calculateArea } from "@/lib/utils/coordinates";
 import maplibregl from "maplibre-gl";

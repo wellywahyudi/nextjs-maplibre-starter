@@ -137,7 +137,7 @@ export function usePOIManager(filterCategory?: POICategory | null) {
    * Handle map click events for POI interaction
    * This should be called from the MapMain component
    */
-  const handleMapClick = useCallback((event: any) => {
+  const handleMapClick = useCallback((event: maplibregl.MapMouseEvent & { features?: maplibregl.MapGeoJSONFeature[] }) => {
     if (!map || !event.features || event.features.length === 0) return;
 
     const feature = event.features[0];

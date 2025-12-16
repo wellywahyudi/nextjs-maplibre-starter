@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { MapProvider } from "@/contexts/MapContext";
-import { MapErrorBoundary } from "@/components/map/MapErrorBoundary";
-import { MapLoadingSpinner } from "@/components/map/MapLoadingSpinner";
-import { MapMain } from "@/components/map/MapMain";
+import { MapErrorBoundary, MapLoadingSpinner, MapMain } from "@/components/map";
 
 export const metadata: Metadata = {
   title: "Map - Next.js MapLibre Starter",

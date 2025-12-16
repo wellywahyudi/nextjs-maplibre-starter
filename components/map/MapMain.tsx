@@ -1,26 +1,28 @@
 "use client";
 
-import { useCallback, useRef, useState, useMemo } from "react";
+import { useCallback, useRef, useState } from "react";
+import maplibregl from "maplibre-gl";
 import Map, { MapRef, Source, Layer } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useMapTileProvider } from "@/hooks/useMapTileProvider";
 import { useMapContext } from "@/contexts/MapContext";
 import { DEFAULT_CENTER, DEFAULT_ZOOM } from "@/constants/map-config";
-import { MapLoadingSpinner } from "./MapLoadingSpinner";
-import { MapControls } from "./MapControls";
-import { MapTileSwitcher } from "./MapTileSwitcher";
-import { MapSearchBar } from "./MapSearchBar";
-import { MapTopBar } from "./MapTopBar";
-import { MapDetailsPanel } from "./MapDetailsPanel";
-import { MapPOIPanel } from "./MapPOIPanel";
-import { MapMeasurementPanel } from "./MapMeasurementPanel";
+import {
+  MapLoadingSpinner,
+  MapControls,
+  MapTileSwitcher,
+  MapSearchBar,
+  MapTopBar,
+  MapDetailsPanel,
+  MapPOIPanel,
+  MapMeasurementPanel,
+  MapContextMenu,
+} from "@/components/map";
+
 import { usePOIManager } from "@/hooks/usePOIManager";
-import { useMeasurement } from "@/hooks/useMeasurement";
 import { useMapContextMenu } from "@/hooks/useMapContextMenu";
-import { MapContextMenu } from "./MapContextMenu";
 import { useMapMarkers } from "@/hooks/useMapMarkers";
 import { type POICategory } from "@/types/poi";
-import maplibregl from "maplibre-gl";
 import { toast } from "sonner";
 
 // Styles for the selected country layers
@@ -73,22 +75,6 @@ export function MapMain() {
   const contextMenu = useMapContextMenu();
   const markers = useMapMarkers();
 
-  // Memoized layer styles for performance
-  const poiLayerStyle = useMemo(
-    () => ({
-      id: "poi-layer",
-      type: "circle" as const,
-      paint: {
-        "circle-radius": 8,
-        "circle-color": ["get", "color"],
-        "circle-stroke-width": 2,
-        "circle-stroke-color": "#ffffff",
-        "circle-opacity": 0.9,
-      },
-    }),
-    []
-  );
-
   const onMapLoad = useCallback(() => {
     setMapRef(mapRef.current);
   }, [setMapRef]);
@@ -103,13 +89,15 @@ export function MapMain() {
       // Fit bounds to country
       if (mapRef.current) {
         const map = mapRef.current.getMap();
-        const coords: any[] = [];
-        const extractCoords = (geometry: any) => {
+        const coords: [number, number][] = [];
+        const extractCoords = (geometry: GeoJSON.Geometry) => {
           if (geometry.type === "Polygon") {
-            geometry.coordinates[0].forEach((c: any) => coords.push(c));
+            geometry.coordinates[0].forEach((c) =>
+              coords.push(c as [number, number])
+            );
           } else if (geometry.type === "MultiPolygon") {
-            geometry.coordinates.forEach((poly: any) =>
-              poly[0].forEach((c: any) => coords.push(c))
+            geometry.coordinates.forEach((poly) =>
+              poly[0].forEach((c) => coords.push(c as [number, number]))
             );
           }
         };
@@ -140,7 +128,7 @@ export function MapMain() {
   );
 
   const handleMapMouseMove = useCallback(
-    (e: any) => {
+    (e: maplibregl.MapMouseEvent) => {
       if (isSelectingLocation) {
         setCursorPosition({ lat: e.lngLat.lat, lng: e.lngLat.lng });
       }
@@ -149,7 +137,11 @@ export function MapMain() {
   );
 
   const handleMapClick = useCallback(
-    (e: any) => {
+    (
+      e: maplibregl.MapMouseEvent & {
+        features?: maplibregl.MapGeoJSONFeature[];
+      }
+    ) => {
       // Handle location selection mode
       if (isSelectingLocation) {
         setPoiLocation({ lat: e.lngLat.lat, lng: e.lngLat.lng });
@@ -160,7 +152,9 @@ export function MapMain() {
 
       // Handle POI clicks
       if (e.features && e.features.length > 0) {
-        const feature = e.features.find((f: any) => f.source === "poi-source");
+        const feature = e.features.find(
+          (f: maplibregl.MapGeoJSONFeature) => f.source === "poi-source"
+        );
         if (feature) {
           poiManager.handleMapClick(e);
           return;
@@ -206,7 +200,7 @@ export function MapMain() {
           zoom: DEFAULT_ZOOM,
         }}
         style={{ width: "100%", height: "100%" }}
-        mapStyle={tileProvider.style as any}
+        mapStyle={tileProvider.style as string}
         onLoad={onMapLoad}
         attributionControl={false}
         onMouseMove={handleMapMouseMove}

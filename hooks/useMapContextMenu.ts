@@ -55,7 +55,7 @@ export function useMapContextMenu(): UseMapContextMenuReturn {
     useEffect(() => {
         if (!map) return;
 
-        const handleContextMenu = (e: any) => {
+        const handleContextMenu = (e: maplibregl.MapMouseEvent) => {
             // e is MapMouseEvent
             e.preventDefault(); // Prevent default browser context menu
 
